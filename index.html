@@ -457,13 +457,14 @@
 
             <div class="form-group">
                 <label for="input-residence" data-i18n="demo_residence_label">What is your place of residence?</label>
-                <select id="input-residence">
+                <select id="input-residence" onchange="toggleResidenceOther()">
                     <option value="" disabled selected data-i18n="demo_select_placeholder">Select…</option>
                     <option value="delhi" data-i18n="demo_residence_1">Delhi</option>
                     <option value="alwar" data-i18n="demo_residence_2">Alwar</option>
                     <option value="other" data-i18n="demo_residence_3">Other</option>
                 </select>
                 <span class="error-msg" id="err-residence" data-i18n="demo_residence_error">Please select your place of residence.</span>
+                <input type="text" id="input-residence-other" data-i18n="demo_residence_other_placeholder" placeholder="Please specify (optional)" style="display:none; margin-top:10px;">
             </div>
 
             <div class="form-group">
@@ -641,6 +642,7 @@ const LANG = {
         demo_residence_2:       "Alwar",
         demo_residence_3:       "Other",
         demo_residence_error:   "Please select your place of residence.",
+        demo_residence_other_placeholder: "Please specify (optional)",
         demo_age_label:         "Age",
         demo_age_error:         "Please enter a valid age (10–100).",
         demo_gender_label:      "Gender",
@@ -742,6 +744,7 @@ const LANG = {
         demo_residence_2:       "अलवर",
         demo_residence_3:       "कुछ और",
         demo_residence_error:   "कृपया अपना निवास स्थान चुनें।",
+        demo_residence_other_placeholder: "कृपया बताएं (वैकल्पिक)",
         demo_age_label:         "आयु",
         demo_age_error:         "कृपया एक मान्य आयु दर्ज करें (10–100)।",
         demo_gender_label:      "लिंग",
@@ -859,6 +862,11 @@ function giveConsent(answer) {
         // Participant declined — the form ends here.
         showScreen('screen-declined');
     }
+}
+
+function toggleResidenceOther() {
+    const isOther = document.getElementById('input-residence').value === 'other';
+    document.getElementById('input-residence-other').style.display = isOther ? 'block' : 'none';
 }
 
 function applyTranslations() {
@@ -1006,6 +1014,7 @@ function submitDemographics() {
     const age         = document.getElementById('input-age').value.trim();
     const gender      = document.getElementById('input-gender').value;
     const residence   = document.getElementById('input-residence').value;
+    const residenceOther = document.getElementById('input-residence-other').value.trim();
     const education   = document.getElementById('input-education').value;
     const occupation  = document.getElementById('input-occupation').value;
     const married     = document.getElementById('input-married').value;
@@ -1049,7 +1058,7 @@ function submitDemographics() {
     if (!valid) return;
 
     const demographics = {
-        age: +age, gender, residence, education, occupation, married, earn,
+        age: +age, gender, residence, residenceOther, education, occupation, married, earn,
         selfIncome, householdIncome, saveRegular, saveSatisfy, saveGoal
     };
     const lambda       = calculateLambda(trialResults);
